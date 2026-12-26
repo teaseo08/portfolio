@@ -8,7 +8,13 @@
 <link rel="icon" href="seal.svg">
 <link rel="stylesheet" href="style.css">
 <script defer src="score.js"></script><script defer src="main.js"></script>
-</head>
+<style>
+.contact{display:flex;justify-content:space-between;align-items:center;padding:64px 0;gap:24px;border-bottom:1px solid var(--line)}
+.contact h2{margin:10px 0 0}.contact address{font-style:normal;width:min(100%,490px)}
+.contact address a{display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--line);padding:16px 0;font-size:17px}
+.contact address a:hover{color:var(--red)}.contact small{width:108px;letter-spacing:.12em}.contact address span{margin-left:auto;color:var(--red)}
+@media(max-width:740px){.contact{display:block;padding:46px 0 28px}.contact address{margin-top:12px}.contact address a{font-size:14px;gap:7px;flex-wrap:wrap}.contact small{width:100%}}
+</style></head>
 <body id="top">
 <a class="skip" href="#main">본문으로</a>
 <header><div class="wrap head">
@@ -81,6 +87,11 @@
 <label for="saving">매달 모을 금액 <output id="amount">20만 원</output></label><input id="saving" type="range" min="5" max="50" step="5" value="20"><p aria-live="polite" id="months"></p></div></div>
 </section>
 <div class="future"><a href="office.html" class="wrap"><div><div class="kicker">05 &nbsp; / &nbsp; Future office</div><h2>미래 사무실 둘러보기</h2></div><span>↗</span></a></div>
+<section class="wrap contact" id="contact"><div><div class="kicker">06 &nbsp; / &nbsp; Contact</div><h2>연락하기</h2></div>
+<address>
+<a href="https://www.instagram.com/taeseo.o8/" target="_blank" rel="noopener noreferrer"><small>Instagram</small>@taeseo.o8 <span aria-hidden="true">↗</span></a>
+<a href="mailto:teaseo2008@gmail.com"><small>Email</small>teaseo2008@gmail.com <span aria-hidden="true">↗</span></a>
+</address></section>
 </main>
-<footer class="wrap"><span>崔太瑞 &nbsp; · &nbsp; Taeseo Choi</span><a href="https://github.com/teaseo08">GitHub ↗</a><a href="#top">맨 위로 ↑</a></footer>
+<footer class="wrap"><span>崔太瑞 &nbsp; · &nbsp; Taeseo Choi</span><a href="#contact">연락처</a><a href="https://github.com/teaseo08">GitHub ↗</a><a href="#top">맨 위로 ↑</a></footer>
 </body></html>

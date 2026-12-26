@@ -48,12 +48,6 @@ function computer(x,z){
  for(let i=0;i<7;i++)box(x+.13+i*.065,1.49,z+.087,.046,.22+.14*Math.sin(i*1.4),.017,'#96d8e1');
  box(x,1.105,z+.55,.86,.04,.3,'#f4ebd7');round(x+.68,1.11,z+.48,.09,.04,ink);
 }
-function person(x,z,c){
- box(x,.09,z,.47,.71,.32,'#354252');box(x,.68,z,.63,.71,.41,c);
- for(const i of [-1,1]){box(x+i*.37,.75,z,.15,.56,.27,c);box(x+i*.37,.64,z,.14,.15,.24,'#efbb96');box(x+i*.145,.02,z+.05,.22,.15,.47,ink)}
- box(x,1.4,z,.52,.48,.49,'#ffd0a3');box(x,1.82,z,.57,.21,.54,'#352d2c');box(x-.17,1.72,z+.22,.22,.12,.13,'#352d2c');
- for(const i of [-1,1])box(x+i*.13,1.59,z+.25,.05,.07,.03,ink)
-}
 // Flags use a 3:2 field. All emblems are built in flag-local coordinates.
 function flag(x,y,z,s){
  box(x,y-s,z,s*3,s*2,.045,'#ffffff');
@@ -111,7 +105,7 @@ box(.72,.005,-.98,5.1,.02,5.48,'#eadcbe');
 round(.7,.02,-1,.6,1,ink);round(.7,1,-1,1.61,.13,oak,1.61,32);
 for(const x of [-.03,1.45]){chair(x,-2.85,red,-1);chair(x,.89,red)}
 box(.3,1.14,-1.42,.67,.035,.87,cream);round(1.3,1.13,-1,.16,.35,sage);
-person(-1.45,2.1,'#445971');person(2.4,2.95,'#b65844');
+
 // Espresso bar
 for(const y of [1.9,2.7]){box(5.95,y,-5,4.3,.09,.58,oak);for(let i=0;i<7;i++)round(4.2+i*.55,y+.1,-5,.16,.32,i%3===0?red:cream)}
 box(6,0,-3.6,4.8,1.1,1.28,'#567e72');box(6,1.1,-3.6,5,.15,1.45,oak);
@@ -129,17 +123,128 @@ for(let x of [4.27,5.94]){
 }
 box(7.78,.054,2.9,1.23,.055,3.51,'#c78469');
 for(const z of [1.2,1.86]){box(7.8,.26,z,1,.1,.1,cream);for(const i of [-1,1])box(7.8+i*.42,.11,z,.23,.45,.45,ink)}
+// A local frame lets the same articulated model face each workstation.
+function worker(x,z,yaw,shirt,action,t){
+ const start=faces.length;
+ const seated=action==='type',walking=action==='walk'||action==='carry',running=action==='run';
+ const stride=running?Math.sin(11*t):walking?Math.sin(8.378*t):0;
+ const swing=Math.sin(t*4.4);
+ const floor=running?.35:0;
+ const lift=floor+(running?.09:walking?.052:0)*stride*stride;
+ const hip=seated?.71:lift+.81;
+ const skin='#f7be92',hair=shirt===red?'#583625':'#2b2727';
+ function link(a,b,r,c){
+  const [x,y,z]=a,[i,j,k]=b;
+  const dy=j-y,dz=k-z,len=Math.hypot(dy,dz)||1;
+  function corner(v,s,q){return [v[0]+s*r,v[1]+q*dz*r/len,v[2]-q*dy*r/len]}
+  const ends=[a,b].map(v=>[[1,1],[-1,1],[-1,-1],[1,-1]].map(([s,q])=>corner(v,s,q)));
+  for(let m=0;m<4;m++){
+   const n=(m+1)%4;
+   face([ends[0][m],ends[0][n],ends[1][n],ends[1][m]],c,[.96,.84,.78,.71][m]);
+  }
+  face(ends[1],c,.88);
+ }
+ if(!seated)round(0,floor+.009,0,.34,.003,running?'#51585e':'#c19e77',.34,12);
+ const lean=seated?.11:running?.09:0;
+ box(0,hip-.04,0,.54,.18,.37,ink);
+ box(0,hip+.08,lean,.64,.58,.42,shirt);
+ box(0,hip+.51,lean+.217,.13,.15,.024,cream);
+ const nod=seated?.023*Math.sin(t*5):.012*swing;
+ const head=hip+.67+nod;
+ box(0,head,lean,.53,.48,.49,skin);
+ box(0,head+.39,lean-.015,.59,.2,.56,hair);
+ box(0,head+.1,lean-.208,.55,.33,.14,hair);
+ box(-.17,head+.31,lean+.22,.22,.12,.13,hair);
+ if(shirt===red)box(0,head+.25,lean-.32,.27,.26,.23,hair);
+ for(const s of [-1,1]){
+  box(s*.13,head+.21,lean+.249,.05,.07,.03,ink);
+  const step=stride*s;
+  const footY=lift+.1+Math.max(0,step)*(running?.245:.095);
+  const knee=[s*.155,seated?.67:lift+.44+Math.max(0,step)*.12,seated?.39:.05+step*.16];
+  const ankle=[s*.155,footY,seated?.37:step*(running?.43:.31)];
+  link([s*.155,hip,.015],knee,.105,ink);link(knee,ankle,.096,ink);
+  box(ankle[0],footY-.08,ankle[2]+.052,.23,.16,.35,running?cream:'#242935');
+  const shoulder=[s*.39,hip+.54,lean];
+  let elbow=[s*.41,hip+.25,lean-step*.19],hand=[s*.39,hip-.02,lean+.05-step*.33];
+  if(seated){
+   elbow=[s*.39,1.08,.27];hand=[s*.22,1.21+.048*Math.sin(12*t+s*1.6),.61];
+  }else if(action==='talk'){
+   elbow=[s*.44,hip+.31,.17];hand=s>0?[.29,1.56+.18*swing,.61]:[-.26,1.27,.45];
+  }else if(action==='brew'){
+   elbow=[s*.405,1.12,.21];hand=[s*.25,1.39+(s>0?.11*swing:0),.52];
+  }else if(action==='carry'||running){
+   hand=[s*.24,1.35+lift+(running?-.21*step:0),.41-step*.18];
+  }
+  link(shoulder,elbow,.092,shirt);link(elbow,hand,.079,shirt);
+  box(hand[0],hand[1]-.073,hand[2],.16,.16,.17,skin);
+ }
+ if(action==='carry'){
+  box(0,hip+.58,.44,.72,.05,.4,oak);
+  for(const s of [-1,1])round(s*.16,hip+.63,.44,.105,.2,cream);
+ }
+ const sn=Math.sin(yaw),cs=Math.cos(yaw);
+ for(let k=start;k<faces.length;k++)for(const p of faces[k].points){
+  if(p.world)continue;
+  const [a,,b]=p;
+  p[0]=x+a*cs+b*sn;p[2]=z+b*cs-a*sn;p.world=true;
+ }
+}
+const stillCount=faces.length;
+function activity(t){
+ faces.length=stillCount;
+ // Time, x, z, facing, activity. Routes keep the central aisle clear.
+ const pi=Math.PI;
+ function route(frames,color,offset){
+  const clock=(t+offset)%frames.at(-1)[0];
+  const j=frames.findIndex(f=>f[0]>clock);
+  const [at,x,z,angle,task]=frames[j-1],[end,nx,nz,nextAngle]=frames[j];
+  const u=(clock-at)/(end-at),delta=nextAngle-angle;
+  const yaw=angle+Math.atan2(Math.sin(delta),Math.cos(delta))*Math.max(0,1-(end-clock)/.24);
+  worker(x+u*(nx-x),z+u*(nz-z),yaw,color,task,t);
+  return task;
+ }
+ const analyst=route([
+  [0,-3.8,1.2,pi,'type'],[7,-3.8,1.2,pi/2,'walk'],
+  [8.5,-1.45,1.2,pi,'walk'],[10,-1.45,-1,pi/2,'talk'],
+  [17,-1.45,-1,0,'walk'],[18.5,-1.45,1.2,-pi/2,'walk'],
+  [20,-3.8,1.2,-pi,'type']
+ ],'#3f5985',6);
+ const barista=route([
+  [0,5.18,-2.62,pi,'brew'],[6,5.18,-2.62,0,'carry'],
+  [7,5.18,-1.03,-pi/2,'carry'],[8.5,2.83,-1.03,-pi/2,'talk'],
+  [12,2.83,-1.03,pi/2,'walk'],[13.5,5.18,-1.03,pi,'walk'],[14.5,5.18,-2.62,pi,'brew']
+ ],red,2);
+ worker(-7,1.2,pi,'#487873','type',t+.28);
+ worker(4.27,2.65,pi,'#cc762e','run',t);
+ for(const x of [-7,-3.8]){
+  if(x===-3.8&&analyst!=='type')continue;
+  const idx=Math.floor(t*3+(x===-7?0:3))%5;
+  box(x+.1,1.5+.13*idx,.12,.028,.075,.022,cream);
+ }
+ if(barista==='talk'||(barista==='walk'&&(t+2)%14.5<13.5)){
+  box(1.74,1.14,-1,.42,.045,.78,'#825a3b');
+  for(const z of [-1.18,-.82])round(1.74,1.19,z,.115,.19,cream);
+ }
+ if(barista==='brew')for(let i=0;i<3;i++){
+  const u=(t*1.25+i/3)%1;
+  round(5.46+.045*Math.sin(u*6),1.45+u*.55,-3.025,.025+.04*u,.07,'#fff8eb');
+ }
+ return [analyst,barista];
+}
+
 const vertices=[];
 for(const {points,c} of faces)for(let i=1;i<points.length-1;i++)
  for(const p of [points[0],points[i],points[i+1]])vertices.push(...p,...c);
-let transform;
+const motion=new Float32Array(160000);
+let transform,movingCount=0;
 if(gl){
  const program=gl.createProgram();
  for(const [type,source] of [[gl.VERTEX_SHADER,'attribute vec3 point,color; uniform mat4 m; varying vec3 tint; void main(){gl_Position=m*vec4(point,1.);tint=color;}'],[gl.FRAGMENT_SHADER,'precision mediump float; varying vec3 tint; void main(){gl_FragColor=vec4(tint,1.);}']]){
   const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);gl.attachShader(program,shader);
  }
  gl.linkProgram(program);gl.useProgram(program);
- gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,(vertices.length+motion.length)*4,gl.DYNAMIC_DRAW);
+ gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array(vertices));
  ['point','color'].forEach((name,i)=>{const a=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,i*12)});
  gl.enable(gl.DEPTH_TEST);transform=gl.getUniformLocation(program,'m');
 }
@@ -160,7 +265,7 @@ function draw(){
   (-A*cx+B*cz)*X,(D*(B*cx+A*cz)-1.3*C)*Y-.06,0,1];
  if(gl){
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.uniformMatrix4fv(transform,false,m);gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);
+  gl.uniformMatrix4fv(transform,false,m);gl.drawArrays(gl.TRIANGLES,0,(vertices.length+movingCount)/6);
  }else{
   ctx.clearRect(0,0,w,h);
   const project=([x,y,z])=>[(1+x*m[0]+z*m[8]+m[12])*w/2,(1-x*m[1]-y*m[5]-z*m[9]-m[13])*h/2,x*m[2]+y*m[6]+z*m[10]];
@@ -201,3 +306,51 @@ canvas.onkeydown=e=>{
  angle+=k==='ArrowLeft'?-.12:k==='ArrowRight'?.12:0;
  pitch=clamp(pitch+(k==='ArrowDown'?-.1:k==='ArrowUp'?.1:0),.18,1.43);draw()
 };
+const toggle=document.createElement('button');
+const caption=document.createElement('span');
+const motionPref=matchMedia('(prefers-reduced-motion: reduce)');
+let paused=motionPref.matches,seconds=0,last=0,frameId;
+toggle.style.cssText='pointer-events:auto;border:1px solid #a6b4ac;background:#ffffffe6;padding:5px 12px;border-radius:22px;font-size:13px;font-weight:bold';
+caption.style.cssText='display:block;margin-top:7px;font-size:13px;color:#34463f;background:#f7faf2de;border-radius:4px;padding:3px 7px;width:fit-content';
+document.querySelector('.title').append(toggle,caption);
+function animateScene(){
+ const [analyst,barista]=activity(seconds);
+ if(gl){
+  movingCount=0;
+  for(let n=stillCount;n<faces.length;n++){
+   const {points,c}=faces[n];
+   for(let i=1;i<points.length-1;i++){
+    for(const p of [points[0],points[i],points[i+1]]){
+     motion.set(p,movingCount);motion.set(c,movingCount+3);movingCount+=6;
+    }
+   }
+  }
+  gl.bufferSubData(gl.ARRAY_BUFFER,vertices.length*4,motion.subarray(0,movingCount));
+ }
+ const zone=document.querySelector('[data-zone][aria-pressed=true]').dataset.zone;
+ const status={type:'분석 자료 작성 중',walk:'자리 이동 중',talk:'연구 결과 발표 중',brew:'커피 추출 중',carry:'커피 배달 중'};
+ const label=[status[analyst]+' · '+(barista==='talk'?'커피 전달 중':status[barista]),'수질 데이터 분석 중',
+  analyst==='talk'?'연구 결과 발표 중':'다음 발표 준비 중',barista==='talk'?'커피 전달 중':status[barista],'러닝머신 운동 중'][zone];
+ if(caption.textContent!==label)caption.textContent=label;
+ draw();
+}
+function tick(now){
+ if(paused||document.hidden)return;
+ const dt=now-last;
+ if(dt>=(gl?33:83)){
+  seconds+=Math.min(dt,150)/1000;last=now;animateScene();
+ }
+ frameId=requestAnimationFrame(tick);
+}
+function syncMotion(){
+ cancelAnimationFrame(frameId);
+ toggle.textContent=paused?'▶ 움직임 재생':'Ⅱ 움직임 정지';
+ caption.hidden=paused;
+ caption.style.display=paused?'none':'block';
+ last=performance.now();
+ if(!paused&&!document.hidden)frameId=requestAnimationFrame(tick);
+}
+toggle.onclick=()=>{paused=!paused;syncMotion()};
+motionPref.addEventListener('change',e=>{paused=e.matches;syncMotion()});
+document.addEventListener('visibilitychange',syncMotion);
+animateScene();syncMotion();
