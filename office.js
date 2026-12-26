@@ -308,8 +308,7 @@ canvas.onkeydown=e=>{
 };
 const toggle=document.createElement('button');
 const caption=document.createElement('span');
-const motionPref=matchMedia('(prefers-reduced-motion: reduce)');
-let paused=motionPref.matches,seconds=0,last=0,frameId;
+let paused=false,seconds=0,last=0,frameId;
 toggle.style.cssText='pointer-events:auto;border:1px solid #a6b4ac;background:#ffffffe6;padding:5px 12px;border-radius:22px;font-size:13px;font-weight:bold';
 caption.style.cssText='display:block;margin-top:7px;font-size:13px;color:#34463f;background:#f7faf2de;border-radius:4px;padding:3px 7px;width:fit-content';
 document.querySelector('.title').append(toggle,caption);
@@ -351,6 +350,5 @@ function syncMotion(){
  if(!paused&&!document.hidden)frameId=requestAnimationFrame(tick);
 }
 toggle.onclick=()=>{paused=!paused;syncMotion()};
-motionPref.addEventListener('change',e=>{paused=e.matches;syncMotion()});
 document.addEventListener('visibilitychange',syncMotion);
 animateScene();syncMotion();
