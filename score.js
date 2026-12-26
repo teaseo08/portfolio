@@ -28,18 +28,48 @@
    if(++pos===bars.length*16){time+=2.25;pos=0}
   }
  }
- function show(on){buttons.forEach(btn=>{
-  btn.setAttribute('aria-pressed',on);btn.querySelector('.status').textContent=on?'BGM ON':'BGM OFF';
- })}
- buttons.forEach(btn=>btn.onclick=async()=>{
+ const key='taeseo.bgm.muted';
+ let enabled=true;
+ function update(){
+  const playing=enabled&&ctx?.state==='running';
+  clearInterval(loop);
+  if(playing){schedule();loop=setInterval(schedule,110)}
+  buttons.forEach(btn=>{
+   btn.setAttribute('aria-pressed',String(!!playing));
+   btn.querySelector('.status').textContent=playing?'BGM ON':enabled?'BGM ▶':'BGM OFF';
+   btn.title=playing?'바흐 전주곡 일시 정지':'바흐 전주곡 재생';
+  });
+ }
+ function start(){
+  if(!enabled)return;
   try{
    if(!ctx){
-    ctx=new AudioContext();output=ctx.createGain();output.gain.value=.55;output.connect(ctx.destination);
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    output=ctx.createGain();output.gain.value=.55;output.connect(ctx.destination);
     time=ctx.currentTime+.045;
-   }else if(ctx.state==='running'){
-    clearInterval(loop);await ctx.suspend();show(false);return
+    ctx.onstatechange=update;
    }
-   await ctx.resume();schedule();clearInterval(loop);loop=setInterval(schedule,110);show(true);
-  }catch{show(false);btn.querySelector('.status').textContent='재생 오류'}
+   if(ctx.state!=='running')ctx.resume().catch(update);
+   update();
+  }catch{update();buttons.forEach(btn=>btn.querySelector('.status').textContent='재생 오류')}
+ }
+ function restore(){
+  try{enabled=sessionStorage.getItem(key)!=='1'}catch{}
+  if(enabled)start();
+  else{ctx?.suspend().catch(update);update()}
+ }
+ buttons.forEach(btn=>btn.onclick=()=>{
+  enabled=!(enabled&&ctx?.state==='running');
+  try{sessionStorage.setItem(key,enabled?'0':'1')}catch{}
+  if(enabled)start();
+  else{ctx.suspend().catch(update);update()}
  });
+ // Some browsers keep the audio context suspended until a user gesture.
+ for(const event of ['pointerdown','touchend','keydown','click']){
+  document.addEventListener(event,e=>{
+   if(enabled&&ctx?.state!=='running'&&!e.target.closest?.('.music'))start();
+  },{capture:true,passive:true});
+ }
+ window.addEventListener('pageshow',e=>{if(e.persisted)restore()});
+ restore();
 })();
