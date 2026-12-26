@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>미래 사무실 · 최태서</title>
+<link rel="icon" href="seal.svg"><link rel="stylesheet" href="style.css">
+<style>
+body{min-height:100svh;display:flex;flex-direction:column}.room{position:relative;background:radial-gradient(ellipse,#f7f5eb,#dae3dc);flex:1;min-height:480px}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}.title,.tools,.hint{position:absolute;z-index:1}.title{top:24px;left:4%;pointer-events:none}.title h1{font-size:32px;margin:7px 0}.tools{right:3%;top:22px;display:flex;gap:6px}.tools button{width:40px;height:40px;background:#ffffffe8;border:1px solid #c2cbc3;border-radius:50%;font-size:22px}.tools button:hover,button[aria-pressed=true][data-zone]{background:var(--red);color:white}.hint{bottom:10px;left:0;width:100%;text-align:center;font-size:13px;pointer-events:none}.panel{display:flex;justify-content:space-between;align-items:center;gap:22px;padding:27px 0}.zones{display:flex;gap:6px;flex-wrap:wrap}.zones button{font-size:14px;border:1px solid var(--line);padding:8px 15px;border-radius:26px}.zones button:hover{border-color:var(--red)}#info{max-width:500px;font-size:15px}.back{font-weight:bold;font-size:14px}.head,.panel{width:92%}
+@media(max-width:1000px){.panel{flex-direction:column;gap:12px;text-align:center;padding:18px 0}.room{min-height:460px}.hint{font-size:12px}.zones{justify-content:center}}
+@media(max-width:620px){.title h1{font-size:23px}.title .kicker{font-size:9px}.tools{gap:4px;top:24px}.tools button{width:33px;height:33px;font-size:18px}.zones button{font-size:12px;padding:7px 10px}.head .brand{font-size:0;gap:0}.head .music{margin-left:auto;margin-right:12px}#info{font-size:14px;min-height:48px}.back{font-size:13px}.title{top:16px}}
+</style>
+<script src="score.js" defer></script><script src="office.js" defer></script></head>
+<body><header><div class="head wrap"><a class="brand" href="./index.html"><img src="seal.svg" alt="崔太瑞" width="42" height="42">Taeseo Choi</a>
+<button class="music" aria-pressed="false" aria-label="바흐 전주곡 재생 또는 일시 정지"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span><span class="status">BGM OFF</span></button><a class="back" href="./index.html">← 포트폴리오</a></div></header>
+<main class="room"><div class="title"><div class="kicker">Future office</div><h1>미래 사무실</h1></div>
+<canvas tabindex="0" aria-label="태극기가 걸린 미래의 3D 사무실. 방향키로 회전하고 아래 버튼으로 공간을 선택하세요."></canvas>
+<div class="tools"><button id="out" aria-label="축소">−</button><button id="in" aria-label="확대">+</button><button id="home" aria-label="시점 초기화">⟲</button></div>
+<p class="hint">드래그로 회전 · 휠로 확대 · 아래에서 공간 선택</p></main>
+<div class="wrap panel"><div class="zones" aria-label="공간 선택"><button data-zone="0" aria-pressed="true">전체</button><button data-zone="1">AI 연구실</button><button data-zone="2">회의실</button><button data-zone="3">커피 바</button><button data-zone="4">운동실</button></div>
+<p id="info" aria-live="polite">환경 데이터를 연구하고, 동료들과 이야기를 나누는 미래의 일터를 상상했습니다.</p></div>
+</body></html>
